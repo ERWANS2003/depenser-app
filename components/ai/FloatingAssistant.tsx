@@ -38,6 +38,11 @@ export function FloatingAssistant() {
       
       if (data.reply) {
         setMessages(prev => [...prev, { role: "ai", content: data.reply }]);
+        if (data.refresh) {
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500); // Petit délai pour laisser l'utilisateur lire
+        }
       } else {
         throw new Error("Pas de réponse");
       }
@@ -61,7 +66,7 @@ export function FloatingAssistant() {
 
       {/* Fenêtre de chat */}
       {isOpen && (
-        <div className="absolute bottom-16 right-0 w-[90vw] md:w-80 h-96 bg-[#111a14] border border-[var(--border)] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-in origin-bottom-right">
+        <div className="fixed bottom-36 left-4 right-4 md:absolute md:bottom-16 md:left-auto md:right-0 md:w-80 h-96 bg-[#111a14] border border-[var(--border)] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-in origin-bottom-right">
           <div className="bg-[#162019] p-4 border-b border-[var(--border)] flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center text-lg">🤖</div>
             <div>

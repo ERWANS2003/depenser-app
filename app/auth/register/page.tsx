@@ -21,10 +21,12 @@ export default function RegisterPage() {
     setLoading(true);
     setError("");
 
+    const formattedEmail = form.name.trim().toLowerCase().replace(/\s+/g, '') + "@app.local";
+
     const res = await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, email: formattedEmail }),
     });
 
     const data = await res.json();
@@ -56,28 +58,14 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold mb-2 uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                Nom complet
+                Pseudo
               </label>
               <input
                 type="text"
                 className="input"
-                placeholder="Erwan Traoré"
+                placeholder="Votre pseudo"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold mb-2 uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                Email
-              </label>
-              <input
-                type="email"
-                className="input"
-                placeholder="vous@exemple.com"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
               />
             </div>

@@ -64,6 +64,12 @@ Retourne UNIQUEMENT un objet JSON valide, sans markdown, avec les clés "amount"
     const totalExpenses = expenses.filter(e => e.type === "expense").reduce((sum, e) => sum + e.amount, 0);
     const totalIncome = expenses.filter(e => e.type === "income").reduce((sum, e) => sum + e.amount, 0);
 
+    const categories = await prisma.category.findMany({
+      where: { userId: session.user.id },
+      select: { id: true, name: true }
+    });
+    const categoriesText = categories.map(c => `ID: ${c.id}, Nom: ${c.name}`).join("\\n");
+
     const systemPrompt = `Tu es "Mes Dépenses IA", un conseiller financier amical et expert.
 Ton utilisateur s'appelle ${session.user.name}. Sa devise est ${session.user.currency || "XOF"}.
 Voici un résumé de son mois actuel (Mois ${month}, Année ${year}):
@@ -71,7 +77,19 @@ Voici un résumé de son mois actuel (Mois ${month}, Année ${year}):
 - Dépenses: ${totalExpenses}
 - Solde: ${totalIncome - totalExpenses}
 
-Sois concis, encourageant et donne des conseils pratiques. Tu parles en français. Tu réponds sous forme de texte simple ou markdown basique.`;
+Tu peux discuter normalement et donner des conseils.
+Cependant, SI l'utilisateur te demande explicitement d'AJOUTER une dépense ou un revenu (ex: "ajoute un café à 2€"), tu DOIS répondre UNIQUEMENT avec un objet JSON valide contenant l'action. N'utilise pas de markdown (pas de \`\`\`json).
+Format JSON strict:
+{
+  "action": "add",
+  "type": "expense" ou "income",
+  "amount": (nombre),
+  "description": "...",
+  "categoryId": "(ID de la catégorie la plus proche parmi: ${categoriesText})",
+  "reply": "(Ta réponse amicale, ex: J'ai ajouté le café à vos dépenses !)"
+}
+
+Si l'utilisateur ne demande pas d'ajouter une transaction, réponds simplement avec du texte normal (tu peux utiliser le markdown pour formater le texte).`;
 
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
@@ -82,7 +100,31 @@ Sois concis, encourageant et donne des conseils pratiques. Tu parles en françai
       }
     });
 
-    return NextResponse.json({ reply: response.text });
+    let responseText = response.text || "";
+    
+    // Essayer de voir si c'est un JSON d'action
+    try {
+      const cleanJson = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
+      const parsed = JSON.parse(cleanJson);
+      
+      if (parsed.action === "add" && parsed.amount && parsed.description && parsed.categoryId) {
+        // Ajouter la dépense dans la base de données
+        await prisma.expense.create({
+          data: {
+            amount: Number(parsed.amount),
+            description: parsed.description,
+            type: parsed.type || "expense",
+            categoryId: parsed.categoryId,
+            userId: session.user.id
+          }
+        });
+        return NextResponse.json({ reply: parsed.reply, refresh: true });
+      }
+    } catch (e) {
+      // Ce n'est pas un JSON valide, donc c'est une réponse texte normale
+    }
+
+    return NextResponse.json({ reply: responseText });
 
   } catch (error) {
     console.error("Gemini Error:", error);

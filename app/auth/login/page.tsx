@@ -16,9 +16,11 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
+    const formattedEmail = form.email.trim().toLowerCase().replace(/\s+/g, '') + "@app.local";
+
     const res = await signIn("credentials", {
       redirect: false,
-      email: form.email,
+      email: formattedEmail,
       password: form.password,
     });
 
@@ -52,12 +54,12 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold mb-2 uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                Email
+                Pseudo
               </label>
               <input
-                type="email"
+                type="text"
                 className="input"
-                placeholder="vous@exemple.com"
+                placeholder="Votre pseudo"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
