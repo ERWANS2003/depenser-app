@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { formatCurrency, getMonthName } from "@/lib/utils";
 import { AddExpenseModal } from "@/components/expenses/AddExpenseModal";
 import { ExpenseItem } from "@/components/expenses/ExpenseItem";
+import { MonthPicker } from "@/components/layout/MonthPicker";
 
 export default function ExpensesPage() {
   const { data: session } = useSession();
@@ -16,7 +17,7 @@ export default function ExpensesPage() {
 
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year] = useState(now.getFullYear());
+  const [year, setYear] = useState(now.getFullYear());
 
   const currency = session?.user?.currency || "XOF";
 
@@ -30,7 +31,7 @@ export default function ExpensesPage() {
 
   useEffect(() => { loadExpenses(); }, [month, year]);
 
-  const MONTHS = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: getMonthName(i + 1) }));
+
 
   const filtered = expenses.filter((e) => {
     if (filter !== "all" && e.type !== filter) return false;
@@ -56,15 +57,11 @@ export default function ExpensesPage() {
 
       {/* Filters */}
       <div className="card p-4 mb-4 flex flex-wrap gap-3">
-        <select
-          className="input !w-auto text-sm flex-none"
-          value={month}
-          onChange={(e) => setMonth(Number(e.target.value))}
-        >
-          {MONTHS.map((m) => (
-            <option key={m.value} value={m.value}>{m.label}</option>
-          ))}
-        </select>
+        <MonthPicker
+          month={month}
+          year={year}
+          onChange={(m, y) => { setMonth(m); setYear(y); }}
+        />
 
         <div className="flex gap-1 flex-none">
           {["all", "expense", "income"].map((f) => (

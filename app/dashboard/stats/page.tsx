@@ -7,6 +7,7 @@ import {
   PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend,
 } from "recharts";
+import { MonthPicker } from "@/components/layout/MonthPicker";
 
 export default function StatsPage() {
   const { data: session } = useSession();
@@ -15,7 +16,7 @@ export default function StatsPage() {
 
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year] = useState(now.getFullYear());
+  const [year, setYear] = useState(now.getFullYear());
 
   const currency = session?.user?.currency || "XOF";
 
@@ -29,7 +30,7 @@ export default function StatsPage() {
 
   useEffect(() => { loadStats(); }, [month, year]);
 
-  const MONTHS = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: getMonthName(i + 1) }));
+
 
   const pieData = stats?.byCategory?.map((item: any) => ({
     name: `${item.category.icon} ${item.category.name}`,
@@ -41,13 +42,11 @@ export default function StatsPage() {
     <div className="max-w-4xl mx-auto animate-fade-in">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-white">Statistiques</h1>
-        <select
-          className="input !w-auto text-sm"
-          value={month}
-          onChange={(e) => setMonth(Number(e.target.value))}
-        >
-          {MONTHS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-        </select>
+        <MonthPicker
+          month={month}
+          year={year}
+          onChange={(m, y) => { setMonth(m); setYear(y); }}
+        />
       </div>
 
       {loading ? (

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { formatCurrency, getMonthName } from "@/lib/utils";
+import { MonthPicker } from "@/components/layout/MonthPicker";
 
 export default function BudgetsPage() {
   const { data: session } = useSession();
@@ -12,7 +13,7 @@ export default function BudgetsPage() {
   
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year] = useState(now.getFullYear());
+  const [year, setYear] = useState(now.getFullYear());
   
   const currency = session?.user?.currency || "XOF";
 
@@ -49,7 +50,7 @@ export default function BudgetsPage() {
     loadData();
   };
 
-  const MONTHS = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: getMonthName(i + 1) }));
+
 
   return (
     <div className="max-w-4xl mx-auto animate-fade-in">
@@ -60,15 +61,11 @@ export default function BudgetsPage() {
             Gérez vos limites de dépenses par catégorie
           </p>
         </div>
-        <select
-          className="input !w-auto text-sm"
-          value={month}
-          onChange={(e) => setMonth(Number(e.target.value))}
-        >
-          {MONTHS.map((m) => (
-            <option key={m.value} value={m.value}>{m.label}</option>
-          ))}
-        </select>
+        <MonthPicker
+          month={month}
+          year={year}
+          onChange={(m, y) => { setMonth(m); setYear(y); }}
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
